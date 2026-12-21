@@ -1,0 +1,29 @@
+{
+  "status": "pending",
+  "model_version": null,
+  "training_date": null,
+  "dataset": {
+    "name": "PetFinder.my Adoption Prediction (2019)",
+    "train_rows": null,
+    "classes": 5
+  },
+  "validation": {
+    "scheme": "5-fold StratifiedGroupKFold by RescuerID",
+    "qwk_mean": null,
+    "qwk_std": null,
+    "qwk_holdout": null,
+    "baseline_majority_qwk": 0.0,
+    "baseline_tabular_qwk": null,
+    "macro_f1": null,
+    "per_class_recall": [
+      null,
+      null,
+      null,
+      null,
+      null
+    ],
+    "calibration_ece": null
+  },
+  "feature_sets": [],
+  "notes": "Placeholder skeleton written before real training data is available. train.py writes a metrics.json with exactly these top-level keys (status, model_version, training_date, dataset, validation, feature_sets, notes); extra diagnostics live under validation (qwk_oof, fold_qwk, thresholds, qwk_threshold_optimized, bootstrap_qwk, calibration, holdout_details, training_details) and under dataset (groups, class_distribution). Every null above is filled from the actual OOF run; no number is estimated or invented. baseline_majority_qwk is 0.0 by construction."
+}

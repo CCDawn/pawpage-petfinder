@@ -1,0 +1,590 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Transparency &amp; model card — PawPage</title>
+  <meta name="description" content="PawPage model card for the deployed LightGBM export, 5-fold validation metrics and feature-set ablation, near-zero operating cost assumptions, anti-abuse controls, compliance notes and hackathon scoring map.">
+  <meta name="theme-color" content="#fbf6ee">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body data-page="transparency">
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="brand" href="index.html" aria-label="PawPage home">
+        <svg class="brand-mark" viewBox="0 0 40 40" aria-hidden="true" focusable="false">
+          <rect width="40" height="40" rx="12" fill="#a34420"></rect>
+          <g fill="#fff8ef">
+            <ellipse cx="12.5" cy="16" rx="3.4" ry="4.4" transform="rotate(-24 12.5 16)"></ellipse>
+            <ellipse cx="18.2" cy="11.8" rx="3.2" ry="4.3" transform="rotate(-8 18.2 11.8)"></ellipse>
+            <ellipse cx="24.4" cy="11.8" rx="3.2" ry="4.3" transform="rotate(8 24.4 11.8)"></ellipse>
+            <ellipse cx="29.6" cy="16.2" rx="3.4" ry="4.4" transform="rotate(24 29.6 16.2)"></ellipse>
+            <path d="M20 19.6c-5.3 0-9.4 4.5-9.4 8.7 0 2.8 2.1 4.5 4.7 4.5 1.9 0 3.1-.8 4.7-.8s2.8.8 4.7.8c2.6 0 4.7-1.7 4.7-4.5 0-4.2-4.1-8.7-9.4-8.7Z"></path>
+          </g>
+        </svg>
+        <span class="brand-text">PawPage<small>AI Fur Good · prototype</small></span>
+      </a>
+      <nav class="site-nav" aria-label="Primary">
+        <a href="index.html">Home</a>
+        <a href="builder.html">Builder</a>
+        <a href="transparency.html" aria-current="page">Transparency</a>
+        <a href="judge.html">Judge walkthrough</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="page-hero">
+      <div class="wrap">
+        <span class="eyebrow">Transparency &amp; model card</span>
+        <h1>Show the work. Name the limits.</h1>
+        <p class="lead">PawPage is a research prototype for the Kaggle PetFinder.my – AI Fur Good hackathon. This page separates what the deployed model does, how it was validated, and which numbers are assumptions.</p>
+        <div id="model-status-callout" class="callout is-amber" role="status">Loading model status…</div>
+        <ul class="toc" aria-label="On this page">
+          <li><a href="#model-card">Model card</a></li>
+          <li><a href="#metrics">Validation metrics</a></li>
+          <li><a href="#economics">Cost &amp; margin</a></li>
+          <li><a href="#anti-abuse">Anti-abuse</a></li>
+          <li><a href="#compliance">Compliance</a></li>
+          <li><a href="#scoring">Scoring map</a></li>
+          <li><a href="#data-sources">Data sources</a></li>
+        </ul>
+      </div>
+    </section>
+
+    <div class="wrap">
+      <div id="fixture-note" class="fixture-note" hidden>
+        <span class="fixture-dot" aria-hidden="true"></span>
+        <div><strong>Fixture model in use.</strong> The current <span class="formula">model/model.json</span> is a tiny hand-built placeholder (<span class="formula">is_fixture: true</span>) that exercises the full pipeline. Its outputs are not trained findings. Replacing that one file with a validated export — same schema, <span class="formula">is_fixture: false</span> — is all the site needs to switch to the real model.</div>
+      </div>
+
+      <!-- Model card -->
+      <section class="content-section" id="model-card" aria-labelledby="model-card-title">
+        <div class="section-heading">
+          <h2 id="model-card-title">Model card</h2>
+          <span class="section-kicker">01 · What runs in the browser</span>
+        </div>
+        <div class="info-grid cols-2">
+          <article class="card">
+            <h3>Model at a glance</h3>
+            <dl class="kv-list">
+              <div><dt>Status</dt><dd id="m-status">Loading…</dd></div>
+              <div><dt>Model version</dt><dd id="m-version">Loading…</dd></div>
+              <div><dt>Created</dt><dd id="m-created">Loading…</dd></div>
+              <div><dt>Task</dt><dd id="m-task">Loading…</dd></div>
+              <div><dt>Schema</dt><dd><span class="formula">pawpage-gbdt-v1</span></dd></div>
+              <div><dt>Inputs</dt><dd id="m-features">Loading…</dd></div>
+              <div><dt>Output classes</dt><dd id="m-classes">Loading…</dd></div>
+              <div><dt>Inference</dt><dd>Browser-only · gradient-boosted trees · no prediction API</dd></div>
+            </dl>
+          </article>
+          <article class="card">
+            <h3>How a prediction is made</h3>
+            <p class="body-copy">Each of the 22 numeric features is pushed through an ensemble of decision trees (the deployed <span class="formula">lightgbm-v1</span> export has 475 trees: 95 boosting rounds × 5 classes). Every tree routes left or right at each split until it reaches a leaf; leaf values are summed per class, added to the class base score, and passed through a numerically stable softmax to produce five probabilities that sum to 1.</p>
+            <p class="body-copy">The engine treats missing inputs using each node’s default direction metadata, validates the model contract before inference, and never calls a server. The same model file powers the builder and every shared PawPage.</p>
+            <p class="body-copy">“Long-stay risk” is not a separate model: it is the sum of the predicted probabilities for class 3 (31–90 days) and class 4 (100+ days / not adopted).</p>
+            <p class="body-copy">Validation is modest: on 5-fold grouped cross-validation the deployed export reaches QWK ≈ 0.28 (a tabular baseline reaches ≈ 0.25), so the outlook is a weak research signal about a profile, not a prediction about a real animal and not an adoption guarantee.</p>
+          </article>
+        </div>
+
+        <h3 class="subhead">The five adoption-speed classes</h3>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th scope="col">Class</th>
+                <th scope="col">Label</th>
+                <th scope="col">What it means</th>
+                <th scope="col">In long-stay risk?</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td><strong>0</strong></td><td>Same day</td><td>Adopted on the same day as intake.</td><td>No</td></tr>
+              <tr><td><strong>1</strong></td><td>1–7 days</td><td>Adopted within the first week.</td><td>No</td></tr>
+              <tr><td><strong>2</strong></td><td>8–30 days</td><td>Adopted within a month.</td><td>No</td></tr>
+              <tr><td><strong>3</strong></td><td>31–90 days</td><td>Still waiting after a month; adopted within three months.</td><td>Yes</td></tr>
+              <tr><td><strong>4</strong></td><td>100+ days / not adopted</td><td>Long-term stay beyond 90 days, or never adopted.</td><td>Yes</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="table-note">Class definitions follow the five-category PetFinder.my adoption-speed target structure for the hackathon. The prototype does not claim these outcomes for any real animal.</p>
+      </section>
+
+      <!-- Metrics -->
+      <section class="content-section" id="metrics" aria-labelledby="metrics-title">
+        <div class="section-heading">
+          <h2 id="metrics-title">Validation metrics</h2>
+          <span class="section-kicker">02 · Read from model/metrics.json</span>
+        </div>
+        <p class="body-copy">Every number in this section is read directly from <span class="formula">model/metrics.json</span>, written by the training notebook for the deployed export. Any <span class="formula">null</span> or missing value renders as <strong>Pending — see notebook</strong> (the holdout slot is not reported yet); no figure is estimated, back-filled or invented.</p>
+        <div id="metrics-load-error" class="form-errors" role="alert" hidden>Metrics file could not be loaded. Check that model/metrics.json is present and the site is served over HTTP.</div>
+
+        <div class="metric-tiles" aria-label="Key validation metrics">
+          <div class="metric-tile">
+            <div class="label">QWK mean (validation)</div>
+            <div class="value" id="metric-qwk-mean">0.280</div>
+            <p class="sub" id="metric-qwk-mean-sub">Quadratic weighted kappa, 5-class ordinal</p>
+          </div>
+          <div class="metric-tile">
+            <div class="label">QWK std</div>
+            <div class="value" id="metric-qwk-std">0.018</div>
+            <p class="sub">Spread across validation folds</p>
+          </div>
+          <div class="metric-tile">
+            <div class="label">Holdout QWK</div>
+            <div class="value is-pending" id="metric-qwk-holdout">Pending — see notebook</div>
+            <p class="sub">Untouched holdout set</p>
+          </div>
+          <div class="metric-tile">
+            <div class="label">Macro-F1</div>
+            <div class="value" id="metric-macro-f1">0.274</div>
+            <p class="sub">Unweighted mean across 5 classes</p>
+          </div>
+          <div class="metric-tile">
+            <div class="label">Majority-class baseline QWK</div>
+            <div class="value" id="metric-baseline-majority">0.00</div>
+            <p class="sub">By construction · reference floor</p>
+          </div>
+          <div class="metric-tile">
+            <div class="label">Tabular baseline QWK</div>
+            <div class="value" id="metric-baseline-tabular">0.255</div>
+            <p class="sub">Simple structured-data reference</p>
+          </div>
+          <div class="metric-tile">
+            <div class="label">Calibration error (ECE)</div>
+            <div class="value" id="metric-ece">0.007</div>
+            <p class="sub">Expected calibration error, lower is better</p>
+          </div>
+          <div class="metric-tile">
+            <div class="label">Validation scheme</div>
+            <div class="value" id="metric-scheme">5-fold StratifiedGroupKFold by RescuerID</div>
+            <p class="sub" id="metric-scheme-sub">From the training notebook</p>
+          </div>
+        </div>
+
+        <h3 class="subhead">Dataset &amp; validation details</h3>
+        <div class="table-wrap">
+          <table class="data-table wide">
+            <thead>
+              <tr>
+                <th scope="col">Item</th>
+                <th scope="col">Value</th>
+                <th scope="col">Notes</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Dataset</strong></td>
+                <td id="metric-dataset">PetFinder.my Adoption Prediction (2019) · 14,993 labelled profiles · 5 ordinal classes</td>
+                <td>Public Kaggle competition data only (legacy, offline). No live PetFinder.my site data is scraped.</td>
+              </tr>
+              <tr>
+                <td><strong>Validation scheme</strong></td>
+                <td id="metric-scheme-row">5-fold StratifiedGroupKFold by RescuerID</td>
+                <td>Recorded verbatim from the training notebook export.</td>
+              </tr>
+              <tr>
+                <td><strong>QWK mean ± std</strong></td>
+                <td id="metric-qwk-summary">0.280 ± 0.018</td>
+                <td>Primary metric: quadratic weighted kappa on the 0–4 ordinal target.</td>
+              </tr>
+              <tr>
+                <td><strong>Holdout QWK</strong></td>
+                <td id="metric-holdout-row" class="pending">Pending — see notebook</td>
+                <td>Reported separately from validation folds; not reported in the current export (null).</td>
+              </tr>
+              <tr>
+                <td><strong>Majority-class baseline QWK</strong></td>
+                <td id="metric-majority-row">0.00</td>
+                <td>Predicting only the majority class always yields QWK = 0; this is the reference floor.</td>
+              </tr>
+              <tr>
+                <td><strong>Tabular baseline QWK</strong></td>
+                <td id="metric-tabular-row">0.255</td>
+                <td>A deliberately simple structured-data baseline for context.</td>
+              </tr>
+              <tr>
+                <td><strong>Macro-F1</strong></td>
+                <td id="metric-macro-f1-row">0.274</td>
+                <td>Treats all five classes equally, including rare fast and slow outcomes.</td>
+              </tr>
+              <tr>
+                <td><strong>Calibration error (ECE)</strong></td>
+                <td id="metric-ece-row">0.007</td>
+                <td>Measures how closely predicted probabilities match observed frequencies.</td>
+              </tr>
+              <tr>
+                <td><strong>Status</strong></td>
+                <td id="metric-status-row">complete</td>
+                <td id="metric-notes">Trained 2026-12-21 on the 14,993-row legacy PetFinder.my Adoption Prediction training set: LightGBM multiclass (95 boosting rounds x 5 classes = 475 trees, 22 canonical features), 5-fold StratifiedGroupKFold by RescuerID (seed 42). Exported to pawpage-gbdt-v1; the exported trees reproduce LightGBM on 200 sampled rows (raw max abs difference 0, probability difference 1.1e-16). qwk_mean/qwk_std are per-fold QWK of argmax predictions; qwk_oof is pooled out-of-fold QWK; qwk_threshold_optimized tunes four ordered cumulative cuts for diagnostics only. Feature-set rows come from the notebook ablation on identical folds. Baseline tabular: sklearn HistGradientBoosting on the same folds.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3 class="subhead">Per-class recall</h3>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th scope="col">Class</th>
+                <th scope="col">Label</th>
+                <th scope="col" class="num">Recall</th>
+              </tr>
+            </thead>
+            <tbody id="recall-body">
+              <tr><td><strong>0</strong></td><td>Same day</td><td class="num">0.000</td></tr>
+              <tr><td><strong>1</strong></td><td>1–7 days</td><td class="num">0.244</td></tr>
+              <tr><td><strong>2</strong></td><td>8–30 days</td><td class="num">0.418</td></tr>
+              <tr><td><strong>3</strong></td><td>31–90 days</td><td class="num">0.124</td></tr>
+              <tr><td><strong>4</strong></td><td>100+ days / not adopted</td><td class="num">0.681</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3 class="subhead">Feature-set ablation</h3>
+        <div id="ablation-wrap" class="table-wrap" hidden>
+          <table class="data-table wide">
+            <thead>
+              <tr>
+                <th scope="col">Feature set</th>
+                <th scope="col" class="num">Features</th>
+                <th scope="col" class="num">QWK mean</th>
+                <th scope="col" class="num">QWK std</th>
+                <th scope="col">Notes</th>
+              </tr>
+            </thead>
+            <tbody id="ablation-body"></tbody>
+          </table>
+        </div>
+        <div id="ablation-empty" class="callout is-amber" hidden><strong>Ablation results:</strong> <span class="pending">Pending — see notebook</span>. No feature-set rows are present in <span class="formula">feature_sets</span> in <span class="formula">model/metrics.json</span> yet; this table populates automatically when rows are added.</div>
+      </section>
+
+      <!-- Economics -->
+      <section class="content-section" id="economics" aria-labelledby="economics-title">
+        <div class="section-heading">
+          <h2 id="economics-title">Operating cost &amp; margin</h2>
+          <span class="section-kicker">03 · Assumptions · simulated</span>
+        </div>
+        <p class="body-copy">The prototype’s marginal cost is designed to be near zero: static files are served from a CDN, and every prediction runs on the visitor’s device. The scenario below is an <strong>illustrative assumption exercise</strong>, not actual revenue, a forecast or a committed sponsor.</p>
+
+        <div class="table-wrap">
+          <table class="data-table wide">
+            <thead>
+              <tr>
+                <th scope="col">Cost line</th>
+                <th scope="col">Prototype today</th>
+                <th scope="col">At-scale assumption</th>
+                <th scope="col">Why</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Static hosting</strong></td>
+                <td><strong>$0</strong></td>
+                <td>$0 on a free static tier</td>
+                <td>HTML, CSS, JS, JSON and model file; no application server or database.</td>
+              </tr>
+              <tr>
+                <td><strong>Browser inference</strong></td>
+                <td><strong>$0</strong></td>
+                <td>$0 per 1,000 predictions</td>
+                <td>Model and tree engine ship to the client; compute is paid by the visitor’s device, not a GPU or API.</td>
+              </tr>
+              <tr>
+                <td><strong>Model training</strong></td>
+                <td>One-time notebook run</td>
+                <td>One-time cost, not per user</td>
+                <td>Trained once as a tabular LightGBM multiclass model (95 rounds × 5 classes = 475 trees) on the public competition data; amortized across all users.</td>
+              </tr>
+              <tr>
+                <td><strong>Payments &amp; sponsors</strong></td>
+                <td><strong>Simulated — $0</strong></td>
+                <td>Production processor fees would apply</td>
+                <td>No real money moves in the prototype. A production design would use a sandboxed provider and keep modeled cost below 1%.</td>
+              </tr>
+              <tr class="is-total">
+                <td><strong>Modeled recurring cost</strong></td>
+                <td><strong>$0</strong></td>
+                <td><strong>&lt;1% of modeled contribution</strong></td>
+                <td>Under $3.10 per 1,000 active users in the scenario below.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="table-note"><span class="badge badge-sim">Assumptions · simulated</span> — none of these figures are measured production results.</p>
+
+        <h3 class="subhead">Per 1,000 monthly active users — assumption scenario</h3>
+        <div class="info-grid cols-2">
+          <div class="table-wrap">
+            <table class="data-table wide">
+              <thead>
+                <tr>
+                  <th scope="col">Revenue line</th>
+                  <th scope="col">Assumption</th>
+                  <th scope="col" class="num">Modeled amount</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>Donations</strong></td>
+                  <td>2% of 1,000 = 20 donors × $10 average</td>
+                  <td class="num">$200</td>
+                </tr>
+                <tr>
+                  <td><strong>Pro / Boost upgrades</strong></td>
+                  <td>2% of 1,000 = 20 × $3</td>
+                  <td class="num">$60</td>
+                </tr>
+                <tr>
+                  <td><strong>Local sponsor</strong></td>
+                  <td>1 × $50 sponsor</td>
+                  <td class="num">$50</td>
+                </tr>
+                <tr class="is-total">
+                  <td><strong>Modeled total</strong></td>
+                  <td>≈ $310 per 1,000 active users</td>
+                  <td class="num">≈ $310</td>
+                </tr>
+                <tr>
+                  <td><strong>Modeled cost</strong></td>
+                  <td>&lt;1% of modeled contribution</td>
+                  <td class="num">&lt; $3.10</td>
+                </tr>
+                <tr class="is-total">
+                  <td><strong>Modeled margin</strong></td>
+                  <td>&gt;99% before taxes and any real payment fees</td>
+                  <td class="num">&gt; $307</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="card">
+            <span class="badge badge-sim">Assumptions · simulated</span>
+            <h3 style="margin-top: 0.7rem">What the scenario says</h3>
+            <p class="body-copy">A small base of donations, $3 upgrades and one local sponsor can cover a static, browser-inference stack many times over. The margin is structural: there is no per-prediction API bill to scale with usage.</p>
+            <div class="progress-block" style="margin-top: 0.8rem">
+              <div class="progress-top">
+                <span class="small"><strong>Modeled cost</strong> &lt;1%</span>
+                <span class="small muted"><strong>Modeled margin</strong> &gt;99%</span>
+              </div>
+              <div class="progress-track" role="img" aria-label="Modeled cost under one percent, modeled margin over ninety-nine percent">
+                <div class="progress-fill" style="width: 1%; background: #8a5a00"></div>
+                <div class="progress-fill" style="width: 99%; background: linear-gradient(90deg, #245c4b, #4f8a73)"></div>
+              </div>
+            </div>
+            <p class="small muted" style="margin-top: 0.8rem">These are assumptions supplied for the hackathon exercise and shown as simulated throughout the product. The prototype processes no real donations, sponsorships or subscriptions.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Anti-abuse -->
+      <section class="content-section" id="anti-abuse" aria-labelledby="abuse-title">
+        <div class="section-heading">
+          <h2 id="abuse-title">Anti-abuse checklist</h2>
+          <span class="section-kicker">04 · Prototype vs. production</span>
+        </div>
+        <p class="body-copy">A fundraising page that accepts money attracts spam, fraud and scraping. Each control below is marked <strong>Implemented</strong> if it exists in this static prototype, or <strong>Production</strong> if it is a planned control before any real payment or upload is enabled.</p>
+        <ul class="checklist cols-2">
+          <li>
+            <span class="check-icon is-production" aria-hidden="true">P</span>
+            <div><strong>KYC for fundraisers <span class="tag production">Production</span></strong><p>Before real payouts, shelters and individual rescuers would verify identity and beneficiary status through a payment provider. The prototype collects no identity documents and pays out nothing.</p></div>
+          </li>
+          <li>
+            <span class="check-icon is-production" aria-hidden="true">P</span>
+            <div><strong>Signed payment callbacks <span class="tag production">Production</span></strong><p>Real donation state would only be written after a server verifies a provider webhook signature and idempotency key. In the prototype, checkout is simulated locally and no callback exists.</p></div>
+          </li>
+          <li>
+            <span class="check-icon is-production" aria-hidden="true">P</span>
+            <div><strong>Bot protection with Turnstile <span class="tag production">Production</span></strong><p>Creating pages and starting checkouts would sit behind Cloudflare Turnstile (or equivalent) plus server-side checks. There is no public write endpoint in the prototype.</p></div>
+          </li>
+          <li>
+            <span class="check-icon is-production" aria-hidden="true">P</span>
+            <div><strong>Rate limiting <span class="tag production">Production</span></strong><p>Per-IP and per-account limits would throttle page creation, donation attempts and sponsor applications. Static hosting has no dynamic endpoints to flood.</p></div>
+          </li>
+          <li>
+            <span class="check-icon" aria-hidden="true">✓</span>
+            <div><strong>Output text escaping <span class="tag">Implemented</span></strong><p>Pet names, stories and donor messages are inserted with <span class="formula">textContent</span>, never as HTML. Share-link payloads are allow-listed and length-capped before rendering.</p></div>
+          </li>
+          <li>
+            <span class="check-icon is-production" aria-hidden="true">P</span>
+            <div><strong>Image re-encoding <span class="tag production">Production</span></strong><p>When real photo uploads exist, images would be re-encoded server-side to strip EXIF/GPS metadata and block active content. The prototype accepts no uploads and ships no pet photos.</p></div>
+          </li>
+          <li>
+            <span class="check-icon" aria-hidden="true">✓</span>
+            <div><strong>Sponsor match cap <span class="tag">Implemented</span></strong><p>The simulated sponsor matches donations 1:1 up to $100 per PawPage. A production ledger would enforce the same cap server-side and show remaining match before checkout.</p></div>
+          </li>
+          <li>
+            <span class="check-icon" aria-hidden="true">✓</span>
+            <div><strong>No scrapeable model API <span class="tag">Implemented</span></strong><p>There is no prediction endpoint to query in bulk. The model is a static asset evaluated in each visitor’s browser, so inference cannot be farmed as a free API service.</p></div>
+          </li>
+          <li>
+            <span class="check-icon" aria-hidden="true">✓</span>
+            <div><strong>Client-side privacy <span class="tag">Implemented</span></strong><p>The profile lives in the page and the URL <span class="formula">#fragment</span> (not sent to the host), predictions run on-device, and donations stay in this browser’s localStorage. No analytics or third-party scripts load.</p></div>
+          </li>
+          <li>
+            <span class="check-icon" aria-hidden="true">✓</span>
+            <div><strong>Share-link payload sanity <span class="tag">Implemented</span></strong><p>Links must decode as version 1 base64url JSON with a profile object. Fields are coerced into safe ranges, unknown keys are dropped, and stories are capped at 5,000 characters.</p></div>
+          </li>
+        </ul>
+      </section>
+
+      <!-- Compliance -->
+      <section class="content-section" id="compliance" aria-labelledby="compliance-title">
+        <div class="section-heading">
+          <h2 id="compliance-title">Compliance checklist</h2>
+          <span class="section-kicker">05 · Rules of the road</span>
+        </div>
+        <ul class="checklist cols-2">
+          <li>
+            <span class="check-icon" aria-hidden="true">✓</span>
+            <div><strong>No scraping PetFinder.my live site</strong><p>No request is made to PetFinder.my. Training data is limited to the public Kaggle competition dataset already provided for this hackathon; every demo profile and story is synthetic.</p></div>
+          </li>
+          <li>
+            <span class="check-icon" aria-hidden="true">✓</span>
+            <div><strong>Competition &amp; non-commercial use only</strong><p>Data and any derived model are used solely for the Kaggle PetFinder.my – AI Fur Good hackathon and non-commercial research. No re-identification or contact with listed individuals is attempted.</p></div>
+          </li>
+          <li>
+            <span class="check-icon" aria-hidden="true">✓</span>
+            <div><strong>Payment sandbox discipline</strong><p>Every checkout, Boost upgrade, sponsor match and receipt is explicitly labeled simulated. No card data is requested or stored; receipts use <span class="formula">SIM-XXXXXX</span> and never leave the browser.</p></div>
+          </li>
+          <li>
+            <span class="check-icon is-production" aria-hidden="true">P</span>
+            <div><strong>Open source on award <span class="tag production">Planned</span></strong><p>If the project receives an award, the site code, model export contract and notebook will be published under an open license. Repository and notebook links are marked “To be added before submission” on the judge page.</p></div>
+          </li>
+          <li>
+            <span class="check-icon" aria-hidden="true">✓</span>
+            <div><strong>Data minimisation</strong><p>No accounts, cookies, analytics or third-party requests. Donor display names and messages stay in localStorage and can be cleared by clearing site data.</p></div>
+          </li>
+          <li>
+            <span class="check-icon is-production" aria-hidden="true">P</span>
+            <div><strong>Production payment path <span class="tag production">Planned</span></strong><p>Before any real charge, checkout would move to a provider-hosted sandbox, with KYC, signed callbacks, refund handling and a published fee/terms page reviewed before launch.</p></div>
+          </li>
+        </ul>
+      </section>
+
+      <!-- Scoring map -->
+      <section class="content-section" id="scoring" aria-labelledby="scoring-title">
+        <div class="section-heading">
+          <h2 id="scoring-title">Scoring map</h2>
+          <span class="section-kicker">06 · 100 points + 3 special awards</span>
+        </div>
+        <div class="table-wrap">
+          <table class="data-table wide score-table">
+            <thead>
+              <tr>
+                <th scope="col">Criterion</th>
+                <th scope="col" class="num">Points</th>
+                <th scope="col">How PawPage addresses it</th>
+                <th scope="col">Where to verify</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Data Science &amp; Modeling</td>
+                <td class="num">30</td>
+                <td>Five-class ordinal adoption-speed target scored with QWK; fold mean/std, holdout slot, majority and tabular baselines, per-class recall, calibration error and a six-row feature-set ablation table wired to <span class="formula">metrics.json</span>. Trees run through a validated in-browser engine.</td>
+                <td><a href="#model-card">Model card</a><br><a href="#metrics">Validation metrics</a><br><a href="judge.html#assets">Notebook link placeholder</a></td>
+              </tr>
+              <tr>
+                <td>Impact &amp; Viability</td>
+                <td class="num">30</td>
+                <td>A real workflow for under-resourced rescuers: one profile produces an adoption outlook and a ready-to-share fundraising page with donation tiers, a $3 Boost upgrade and a capped simulated sponsor match.</td>
+                <td><a href="builder.html">Builder</a><br><a href="pawpage.html">PawPage</a><br><a href="#economics">Unit economics</a></td>
+              </tr>
+              <tr>
+                <td>Functionality &amp; UX</td>
+                <td class="num">20</td>
+                <td>Three-step wizard, synthetic examples and edge-case presets, gentle accessible validation, live probability bars, wait band, heuristic tips, preview, share link, 1200×630 share card, simulated checkout modal and friendly invalid-link state.</td>
+                <td><a href="judge.html#path">3-minute walkthrough</a><br><a href="judge.html#edge-cases">Edge cases</a><br><a href="builder.html">Builder</a></td>
+              </tr>
+              <tr>
+                <td>Operating Cost &amp; Margin</td>
+                <td class="num">10</td>
+                <td>Static hosting ($0), browser inference ($0 per 1,000 predictions) and one-time training. Under stated assumptions — 2% donate an average $10, 2% buy the $3 upgrade, one $50 sponsor per 1,000 active users — contribution is ≈$310 with cost &lt;1%.</td>
+                <td><a href="#economics">Cost &amp; margin tables</a></td>
+              </tr>
+              <tr>
+                <td>Writeup &amp; Demo</td>
+                <td class="num">10</td>
+                <td>Judge-first walkthrough with timestamps, direct links, edge-case launchers and verification checklist; README covers architecture, model contract, feature mirror and retraining/replacement steps. GitHub, notebook and video links are explicit placeholders.</td>
+                <td><a href="judge.html">Judge walkthrough</a><br><a href="judge.html#assets">Asset placeholders</a></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3 class="subhead">Special awards</h3>
+        <div class="special-grid">
+          <article class="special-card">
+            <h3>Budget Deployment</h3>
+            <p>Classic gradient-boosted trees, browser-side inference and static hosting: no GPU cluster, no inference API, no server fleet. The model file is the only heavy asset.</p>
+          </article>
+          <article class="special-card">
+            <h3>Premium Feature</h3>
+            <p>PawPage Boost — the prototype’s $3 Pro upgrade (simulated) — gives a rescue a small paid lever to pin a page on a demo board. It is priced as an impulse add-on a supporter could pay a few dollars for.</p>
+          </article>
+          <article class="special-card">
+            <h3>Community Engagement</h3>
+            <p>Donation tiers, a local donation wall, a $3 Boost and a simulated 1:1 sponsor match turn sharing into participation on the page itself, with bot filtering and payment controls mapped for production.</p>
+          </article>
+        </div>
+      </section>
+
+      <!-- Data sources -->
+      <section class="content-section" id="data-sources" aria-labelledby="data-title">
+        <div class="section-heading">
+          <h2 id="data-title">Data, examples &amp; replacement path</h2>
+          <span class="section-kicker">07 · Synthetic and public only</span>
+        </div>
+        <div class="info-grid cols-3">
+          <article class="card card-flat">
+            <h3>Demo profiles</h3>
+            <p class="body-copy">The six examples in <span class="formula">data/examples.json</span> and the judge edge cases are synthetic. Names, stories, fees and health notes were written for this prototype and describe no real animal. The six examples span the low, moderate and high long-stay-risk bands under the deployed model.</p>
+          </article>
+          <article class="card card-flat">
+            <h3>Training data</h3>
+            <p class="body-copy">Training uses the public Kaggle PetFinder.my Adoption Prediction (2019) competition dataset (14,993 labelled profiles). No live PetFinder.my pages, listings or images are fetched, scraped or bundled here.</p>
+          </article>
+          <article class="card card-flat">
+            <h3>Retraining &amp; replacement</h3>
+            <p class="body-copy">The deployed export is <span class="formula">model/model.json</span> (<span class="formula">lightgbm-v1</span>, <span class="formula">is_fixture: false</span>). To retrain or swap it, export a new file that follows the <span class="formula">pawpage-gbdt-v1</span> contract with <span class="formula">is_fixture: false</span> and populate <span class="formula">model/metrics.json</span> from the notebook; this page updates automatically. A fixture (<span class="formula">is_fixture: true</span>) still shows the placeholder notice.</p>
+          </article>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap footer-grid">
+      <div>
+        <a class="brand" href="index.html" aria-label="PawPage home">
+          <svg class="brand-mark" viewBox="0 0 40 40" aria-hidden="true" focusable="false">
+            <rect width="40" height="40" rx="12" fill="#a34420"></rect>
+            <g fill="#fff8ef">
+              <ellipse cx="12.5" cy="16" rx="3.4" ry="4.4" transform="rotate(-24 12.5 16)"></ellipse>
+              <ellipse cx="18.2" cy="11.8" rx="3.2" ry="4.3" transform="rotate(-8 18.2 11.8)"></ellipse>
+              <ellipse cx="24.4" cy="11.8" rx="3.2" ry="4.3" transform="rotate(8 24.4 11.8)"></ellipse>
+              <ellipse cx="29.6" cy="16.2" rx="3.4" ry="4.4" transform="rotate(24 29.6 16.2)"></ellipse>
+              <path d="M20 19.6c-5.3 0-9.4 4.5-9.4 8.7 0 2.8 2.1 4.5 4.7 4.5 1.9 0 3.1-.8 4.7-.8s2.8.8 4.7.8c2.6 0 4.7-1.7 4.7-4.5 0-4.2-4.1-8.7-9.4-8.7Z"></path>
+            </g>
+          </svg>
+          <span class="brand-text">PawPage</span>
+        </a>
+        <p class="footer-disclaimer">Research prototype for the Kaggle PetFinder.my – AI Fur Good hackathon. Payments are simulated. No PetFinder.my live site data is scraped.</p>
+        <p class="footer-note">All pets and stories shown are synthetic. Predictions run in your browser and are not adoption guarantees.</p>
+      </div>
+      <nav class="footer-links" aria-label="Footer">
+        <a href="builder.html">Builder</a>
+        <a href="pawpage.html">PawPage</a>
+        <a href="transparency.html">Transparency</a>
+        <a href="judge.html">Judge walkthrough</a>
+      </nav>
+    </div>
+  </footer>
+
+  <script type="module" src="js/transparency.js"></script>
+</body>
+</html>

@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>PawPage — a shareable page for a pet still waiting</title>
+  <meta name="description" content="A shareable PawPage with an in-browser adoption-speed outlook and a simulated fundraising flow: donation tiers, a $3 Boost and a capped sponsor match. Research prototype; payments are simulated.">
+  <meta name="theme-color" content="#fbf6ee">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body data-page="pawpage">
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="brand" href="index.html" aria-label="PawPage home">
+        <svg class="brand-mark" viewBox="0 0 40 40" aria-hidden="true" focusable="false">
+          <rect width="40" height="40" rx="12" fill="#a34420"></rect>
+          <g fill="#fff8ef">
+            <ellipse cx="12.5" cy="16" rx="3.4" ry="4.4" transform="rotate(-24 12.5 16)"></ellipse>
+            <ellipse cx="18.2" cy="11.8" rx="3.2" ry="4.3" transform="rotate(-8 18.2 11.8)"></ellipse>
+            <ellipse cx="24.4" cy="11.8" rx="3.2" ry="4.3" transform="rotate(8 24.4 11.8)"></ellipse>
+            <ellipse cx="29.6" cy="16.2" rx="3.4" ry="4.4" transform="rotate(24 29.6 16.2)"></ellipse>
+            <path d="M20 19.6c-5.3 0-9.4 4.5-9.4 8.7 0 2.8 2.1 4.5 4.7 4.5 1.9 0 3.1-.8 4.7-.8s2.8.8 4.7.8c2.6 0 4.7-1.7 4.7-4.5 0-4.2-4.1-8.7-9.4-8.7Z"></path>
+          </g>
+        </svg>
+        <span class="brand-text">PawPage<small>AI Fur Good · prototype</small></span>
+      </a>
+      <nav class="site-nav" aria-label="Primary">
+        <a href="index.html">Home</a>
+        <a href="builder.html">Builder</a>
+        <a href="transparency.html">Transparency</a>
+        <a href="judge.html">Judge walkthrough</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <div class="wrap" id="paw-loading-wrap">
+      <div class="loading-state" id="paw-loading" role="status">
+        <span class="spinner" aria-hidden="true"></span>
+        <span>Loading the model and decoding this PawPage…</span>
+      </div>
+    </div>
+
+    <section class="wrap" id="paw-error" hidden>
+      <div class="state-panel" role="alert">
+        <div class="state-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 3 2.8 19.2h18.4L12 3Z"></path>
+            <path d="M12 9.5v4.4"></path>
+            <circle cx="12" cy="16.6" r="0.9" fill="currentColor" stroke="none"></circle>
+          </svg>
+        </div>
+        <h1 id="paw-error-title" tabindex="-1">This share link doesn’t work.</h1>
+        <p id="paw-error-message"></p>
+        <div class="state-actions">
+          <a class="btn btn-primary" href="builder.html">Back to the builder</a>
+          <button class="btn btn-secondary" type="button" id="paw-retry" hidden>Try again</button>
+          <a class="btn btn-secondary" id="paw-demo-link" href="builder.html" hidden>Open a synthetic demo instead</a>
+        </div>
+      </div>
+    </section>
+
+    <div id="paw-content" hidden>
+      <section class="paw-hero">
+        <div class="wrap">
+          <span class="eyebrow">PawPage · simulated fundraising · research prototype</span>
+          <div id="paw-fixture-note" class="fixture-note" hidden>
+            <span class="fixture-dot" aria-hidden="true"></span>
+            <div><strong>Prototype model artifact (fixture) — trained model pending.</strong> The outlook below is computed by a hand-built placeholder model (<span class="formula">is_fixture: true</span>) and is not a trained finding.</div>
+          </div>
+        </div>
+      </section>
+
+      <div class="wrap">
+        <div class="paw-layout">
+          <div class="paw-left">
+            <article class="card" aria-labelledby="paw-name">
+              <div class="paw-top">
+                <div class="paw-identity">
+                  <span class="paw-avatar" aria-hidden="true">
+                    <svg viewBox="0 0 40 40" focusable="false">
+                      <g fill="currentColor">
+                        <ellipse cx="12.5" cy="16" rx="3.4" ry="4.4" transform="rotate(-24 12.5 16)"></ellipse>
+                        <ellipse cx="18.2" cy="11.8" rx="3.2" ry="4.3" transform="rotate(-8 18.2 11.8)"></ellipse>
+                        <ellipse cx="24.4" cy="11.8" rx="3.2" ry="4.3" transform="rotate(8 24.4 11.8)"></ellipse>
+                        <ellipse cx="29.6" cy="16.2" rx="3.4" ry="4.4" transform="rotate(24 29.6 16.2)"></ellipse>
+                        <path d="M20 19.6c-5.3 0-9.4 4.5-9.4 8.7 0 2.8 2.1 4.5 4.7 4.5 1.9 0 3.1-.8 4.7-.8s2.8.8 4.7.8c2.6 0 4.7-1.7 4.7-4.5 0-4.2-4.1-8.7-9.4-8.7Z"></path>
+                      </g>
+                    </svg>
+                  </span>
+                  <div>
+                    <h1 class="paw-name" id="paw-name">PawPage</h1>
+                    <p class="paw-meta" id="paw-meta"></p>
+                  </div>
+                </div>
+                <span class="badge badge-neutral">Prototype · in-browser model</span>
+              </div>
+              <div class="risk-strip">
+                <span class="outlook-caption">Long-stay risk</span>
+                <span class="outlook-band" id="paw-risk-value">—</span>
+                <span class="badge" id="paw-risk-badge"></span>
+              </div>
+            </article>
+
+            <article class="card paw-story-card">
+              <h2>The story</h2>
+              <p class="paw-story" id="paw-story"></p>
+            </article>
+
+            <article class="card paw-outlook-card">
+              <h2>Adoption outlook</h2>
+              <div class="mini-outlook">
+                <div class="outlook-line">
+                  <div>
+                    <span class="outlook-caption">Most likely wait</span>
+                    <div class="outlook-band" id="paw-wait-band">—</div>
+                  </div>
+                  <span class="badge badge-neutral" id="paw-top-badge"></span>
+                </div>
+                <ul class="prob-list" id="paw-probs" aria-label="Predicted probabilities for the five adoption-speed classes"></ul>
+                <p class="small muted" id="paw-outlook-note">Computed in this browser from the profile in the share link. Long-stay risk is P(31–90 days) + P(100+ days / not adopted). Values are rounded so they add up to 100.0%; they are not an adoption guarantee.</p>
+              </div>
+            </article>
+
+            <p class="paw-privacy">This page runs entirely in your browser. The pet profile travels in the URL fragment (<span class="formula">#p=…</span>), which is not sent to the server, and simulated donations stay in this browser’s localStorage.</p>
+            <div class="paw-share-row">
+              <button class="btn btn-secondary btn-small" type="button" id="paw-copy-link">Copy share link</button>
+              <a class="btn btn-ghost btn-small" href="builder.html">Build your own PawPage</a>
+              <button class="btn btn-ghost btn-small" type="button" id="paw-reset-local">Reset local demo support</button>
+            </div>
+            <p class="status-text" id="paw-status" role="status" aria-live="polite"></p>
+          </div>
+
+          <aside class="donate-column" aria-label="Simulated fundraising">
+            <div class="donate-card">
+              <div class="donate-head">
+                <div>
+                  <h2 id="donate-title">Support this pet</h2>
+                  <p>Simulated fundraising — no real money moves.</p>
+                </div>
+                <span class="badge badge-sim">Simulated</span>
+              </div>
+
+              <div class="progress-block">
+                <div class="progress-top">
+                  <span class="progress-amount" id="raised-amount">$0</span>
+                  <span class="progress-goal">raised of $500 goal</span>
+                </div>
+                <div class="progress-track" id="progress-track" role="progressbar" aria-label="Simulated funds raised" aria-valuemin="0" aria-valuemax="500" aria-valuenow="0" aria-valuetext="$0 of $500 raised (simulated)">
+                  <div class="progress-fill" id="progress-fill"></div>
+                </div>
+                <p class="progress-breakdown" id="progress-breakdown">Donations $0 · Sponsor match $0 · Boost $0</p>
+              </div>
+
+              <div class="sponsor-match">
+                <div class="sponsor-match-head">
+                  <h3>Local sponsor match</h3>
+                  <span class="sponsor-amount" id="sponsor-amount">$0 of $100 matched</span>
+                </div>
+                <div class="sponsor-track" role="img" aria-label="Simulated sponsor match progress" id="sponsor-track">
+                  <div class="sponsor-fill" id="sponsor-fill"></div>
+                </div>
+                <p class="sponsor-note">Simulated sponsor matches donations 1:1 up to $100 per PawPage. No real sponsor or money is involved.</p>
+              </div>
+
+              <div>
+                <p class="tier-label" id="tier-label">Choose a simulated donation</p>
+                <div class="tier-grid" role="group" aria-labelledby="tier-label">
+                  <button class="tier-btn" type="button" data-tier="5" aria-pressed="false">$5</button>
+                  <button class="tier-btn" type="button" data-tier="10" aria-pressed="false">$10</button>
+                  <button class="tier-btn" type="button" data-tier="25" aria-pressed="false">$25</button>
+                  <button class="tier-btn" type="button" data-tier="50" aria-pressed="false">$50</button>
+                </div>
+              </div>
+
+              <div class="custom-row">
+                <div class="field">
+                  <label for="custom-amount">Custom amount ($)</label>
+                  <input id="custom-amount" type="number" inputmode="decimal" min="1" max="1000" step="1" placeholder="e.g. 15" aria-describedby="custom-amount-error">
+                  <p class="field-error" id="custom-amount-error" aria-live="polite"></p>
+                </div>
+                <button class="btn btn-secondary" type="button" id="custom-donate-btn">Donate custom</button>
+              </div>
+
+              <p class="donate-note">Checkout is simulated — no real charge and no card data stored. Receipts use SIM-XXXXXX and stay in this browser.</p>
+
+              <div class="boost-card">
+                <div class="boost-copy">
+                  <h3>Boost this PawPage</h3>
+                  <p>Pin this page on the demo board with a one-time $3 simulated upgrade.</p>
+                  <p class="boost-active" id="boost-active" hidden></p>
+                </div>
+                <button class="btn btn-primary btn-small" type="button" id="boost-btn">Boost this PawPage — $3 (simulated)</button>
+              </div>
+
+              <div class="donate-wall">
+                <div class="donate-wall-head">
+                  <h3>Donation wall</h3>
+                  <span>Simulated · stored in this browser</span>
+                </div>
+                <ul class="wall-list" id="wall-list" aria-live="polite"></ul>
+                <p class="wall-empty" id="wall-empty">No simulated donations yet. Pick a tier to see the checkout flow.</p>
+              </div>
+            </div>
+          </aside>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <dialog class="checkout-dialog" id="checkout-dialog" aria-labelledby="checkout-title" aria-describedby="checkout-sim-note">
+    <div class="dialog-inner">
+      <p class="sim-checkout-note" id="checkout-sim-note">Simulated checkout — no real charge, no card data stored</p>
+
+      <div class="stack" id="checkout-form-view">
+        <div class="dialog-head">
+          <h2 id="checkout-title">Simulated donation</h2>
+          <button class="dialog-close" type="button" id="checkout-close" aria-label="Close checkout">&times;</button>
+        </div>
+        <div class="checkout-summary">
+          <span id="checkout-summary-label">Donation</span>
+          <strong id="checkout-summary-amount">$10</strong>
+        </div>
+        <div class="stack" id="checkout-donation-fields">
+          <div class="field">
+            <label for="donor-name">Display name <span class="optional">optional — shown on the wall</span></label>
+            <input id="donor-name" type="text" maxlength="24" autocomplete="off" placeholder="Anonymous">
+            <p class="field-hint">Up to 24 characters. Stored only in this browser.</p>
+          </div>
+          <div class="field">
+            <label for="donor-message">Message <span class="optional">optional — shown on the wall</span></label>
+            <input id="donor-message" type="text" maxlength="140" autocomplete="off" placeholder="A short note of support">
+            <p class="field-hint">Up to 140 characters. Plain text only.</p>
+          </div>
+        </div>
+        <p class="field-error" id="checkout-error" role="alert"></p>
+        <div class="checkout-actions">
+          <button class="btn btn-ghost btn-small" type="button" id="checkout-cancel">Cancel</button>
+          <button class="btn btn-primary" type="button" id="checkout-complete">Complete simulated donation</button>
+        </div>
+      </div>
+
+      <div class="stack" id="checkout-success-view" hidden>
+        <div class="dialog-head">
+          <h2 id="success-title">Simulated receipt</h2>
+          <button class="dialog-close" type="button" id="success-close" aria-label="Close receipt">&times;</button>
+        </div>
+        <div class="success-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M4.5 12.5 9.5 17.5 19.5 7"></path>
+          </svg>
+        </div>
+        <div class="receipt-box" aria-live="polite">
+          <span class="receipt-label">Simulated receipt</span>
+          <span class="receipt-code" id="receipt-code">SIM-XXXXXX</span>
+          <p class="receipt-detail" id="receipt-detail"></p>
+        </div>
+        <p class="donate-note">This receipt is a local simulation. No payment was processed, and no card data was requested or stored.</p>
+        <div class="checkout-actions">
+          <button class="btn btn-primary" type="button" id="receipt-done">Close</button>
+        </div>
+      </div>
+    </div>
+  </dialog>
+
+  <footer class="site-footer">
+    <div class="wrap footer-grid">
+      <div>
+        <a class="brand" href="index.html" aria-label="PawPage home">
+          <svg class="brand-mark" viewBox="0 0 40 40" aria-hidden="true" focusable="false">
+            <rect width="40" height="40" rx="12" fill="#a34420"></rect>
+            <g fill="#fff8ef">
+              <ellipse cx="12.5" cy="16" rx="3.4" ry="4.4" transform="rotate(-24 12.5 16)"></ellipse>
+              <ellipse cx="18.2" cy="11.8" rx="3.2" ry="4.3" transform="rotate(-8 18.2 11.8)"></ellipse>
+              <ellipse cx="24.4" cy="11.8" rx="3.2" ry="4.3" transform="rotate(8 24.4 11.8)"></ellipse>
+              <ellipse cx="29.6" cy="16.2" rx="3.4" ry="4.4" transform="rotate(24 29.6 16.2)"></ellipse>
+              <path d="M20 19.6c-5.3 0-9.4 4.5-9.4 8.7 0 2.8 2.1 4.5 4.7 4.5 1.9 0 3.1-.8 4.7-.8s2.8.8 4.7.8c2.6 0 4.7-1.7 4.7-4.5 0-4.2-4.1-8.7-9.4-8.7Z"></path>
+            </g>
+          </svg>
+          <span class="brand-text">PawPage</span>
+        </a>
+        <p class="footer-disclaimer">Research prototype for the Kaggle PetFinder.my – AI Fur Good hackathon. Payments are simulated. No PetFinder.my live site data is scraped.</p>
+        <p class="footer-note">All pets and stories shown are synthetic. Predictions run in your browser and are not adoption guarantees.</p>
+      </div>
+      <nav class="footer-links" aria-label="Footer">
+        <a href="builder.html">Builder</a>
+        <a href="pawpage.html">PawPage</a>
+        <a href="transparency.html">Transparency</a>
+        <a href="judge.html">Judge walkthrough</a>
+      </nav>
+    </div>
+  </footer>
+
+  <script type="module" src="js/pawpage.js"></script>
+</body>
+</html>

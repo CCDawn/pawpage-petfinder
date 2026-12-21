@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Builder — PawPage</title>
+  <meta name="description" content="Describe a pet, run the in-browser adoption-speed model, review the five-class outlook and long-stay risk, then preview and share a PawPage with a simulated fundraising flow.">
+  <meta name="theme-color" content="#fbf6ee">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body data-page="builder">
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="brand" href="index.html" aria-label="PawPage home">
+        <svg class="brand-mark" viewBox="0 0 40 40" aria-hidden="true" focusable="false">
+          <rect width="40" height="40" rx="12" fill="#a34420"></rect>
+          <g fill="#fff8ef">
+            <ellipse cx="12.5" cy="16" rx="3.4" ry="4.4" transform="rotate(-24 12.5 16)"></ellipse>
+            <ellipse cx="18.2" cy="11.8" rx="3.2" ry="4.3" transform="rotate(-8 18.2 11.8)"></ellipse>
+            <ellipse cx="24.4" cy="11.8" rx="3.2" ry="4.3" transform="rotate(8 24.4 11.8)"></ellipse>
+            <ellipse cx="29.6" cy="16.2" rx="3.4" ry="4.4" transform="rotate(24 29.6 16.2)"></ellipse>
+            <path d="M20 19.6c-5.3 0-9.4 4.5-9.4 8.7 0 2.8 2.1 4.5 4.7 4.5 1.9 0 3.1-.8 4.7-.8s2.8.8 4.7.8c2.6 0 4.7-1.7 4.7-4.5 0-4.2-4.1-8.7-9.4-8.7Z"></path>
+          </g>
+        </svg>
+        <span class="brand-text">PawPage<small>AI Fur Good · prototype</small></span>
+      </a>
+      <nav class="site-nav" aria-label="Primary">
+        <a href="index.html">Home</a>
+        <a href="builder.html" aria-current="page">Builder</a>
+        <a href="transparency.html">Transparency</a>
+        <a href="judge.html">Judge walkthrough</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <div class="wrap builder-shell" id="top">
+      <div class="builder-head">
+        <div>
+          <span class="eyebrow">Builder · runs in your browser</span>
+          <h1>Build a PawPage in three steps.</h1>
+          <p>Describe one pet, see a five-class adoption outlook computed on this device, then preview and share a fundraising page. No account, no upload, no real payments.</p>
+        </div>
+      </div>
+
+      <div id="fixture-note" class="fixture-note" hidden>
+        <span class="fixture-dot" aria-hidden="true"></span>
+        <div><strong>Prototype model artifact (fixture) — trained model pending.</strong> The current <span class="formula">model/model.json</span> is a hand-built placeholder that exercises the full pipeline; its outputs are not trained findings.</div>
+      </div>
+
+      <div id="builder-load-error" class="form-errors" role="alert" tabindex="-1" hidden></div>
+      <p class="status-text" id="builder-status" role="status" aria-live="polite"></p>
+
+      <ol class="stepper" aria-label="Builder steps">
+        <li>
+          <button type="button" class="step-btn" data-step="1" id="stepper-1" aria-current="step">
+            <span class="step-num" aria-hidden="true">1</span>
+            <span class="step-text"><small>Step 1</small><span>Describe the pet</span></span>
+          </button>
+        </li>
+        <li>
+          <button type="button" class="step-btn" data-step="2" id="stepper-2" disabled>
+            <span class="step-num" aria-hidden="true">2</span>
+            <span class="step-text"><small>Step 2</small><span>Run the evaluation</span></span>
+          </button>
+        </li>
+        <li>
+          <button type="button" class="step-btn" data-step="3" id="stepper-3" disabled>
+            <span class="step-num" aria-hidden="true">3</span>
+            <span class="step-text"><small>Step 3</small><span>Preview &amp; share</span></span>
+          </button>
+        </li>
+      </ol>
+
+      <!-- Step 1: describe -->
+      <section class="wizard-panel" id="step-1-panel" aria-labelledby="step-1-title">
+        <div class="panel-head">
+          <h2 id="step-1-title" tabindex="-1">Step 1 · Describe the pet</h2>
+          <p>Start from a synthetic example or fill in the fields yourself. Everything stays on this device; nothing is uploaded or sent anywhere.</p>
+        </div>
+
+        <div class="example-strip">
+          <div class="example-strip-head">
+            <h3>Synthetic examples <span>· fictional pets for testing the flow</span></h3>
+            <span class="loading-note" id="examples-loading"><span class="spinner" aria-hidden="true"></span>Loading examples…</span>
+          </div>
+          <div class="example-buttons" id="example-buttons" role="group" aria-label="Synthetic example profiles"></div>
+        </div>
+
+        <div id="form-errors" class="form-errors" role="alert" tabindex="-1" hidden></div>
+
+        <form id="profile-form" novalidate>
+          <fieldset class="field-group">
+            <legend><span class="legend-index" aria-hidden="true">A</span>Basics</legend>
+            <div class="form-grid cols-3">
+              <div class="field">
+                <label for="pet_type">Pet type</label>
+                <select id="pet_type" name="pet_type" aria-describedby="pet_type-error">
+                  <option value="dog">Dog</option>
+                  <option value="cat">Cat</option>
+                </select>
+                <p class="field-error" id="pet_type-error"></p>
+              </div>
+              <div class="field">
+                <label for="name">Name <span class="optional">optional</span></label>
+                <input id="name" name="name" type="text" maxlength="80" autocomplete="off" placeholder="e.g. Biscuit" aria-describedby="name-hint name-error">
+                <p class="field-hint" id="name-hint">Shown on the PawPage and share card. Up to 80 characters.</p>
+                <p class="field-error" id="name-error"></p>
+              </div>
+              <div class="field">
+                <label for="age_months">Age in months</label>
+                <input id="age_months" name="age_months" type="number" min="0" max="360" step="1" inputmode="numeric" aria-describedby="age_months-hint age_months-error">
+                <p class="field-hint" id="age_months-hint">Use 0 if the age is unknown — it is not treated as a newborn.</p>
+                <p class="field-error" id="age_months-error"></p>
+              </div>
+              <div class="field">
+                <label for="gender">Gender</label>
+                <select id="gender" name="gender" aria-describedby="gender-error">
+                  <option value="1">Male</option>
+                  <option value="2">Female</option>
+                  <option value="3">Unknown / not specified</option>
+                </select>
+                <p class="field-error" id="gender-error"></p>
+              </div>
+              <div class="field">
+                <label for="breed1">Breed / primary mix <span class="optional">optional</span></label>
+                <input id="breed1" name="breed1" type="text" maxlength="80" autocomplete="off" placeholder="e.g. Mixed breed" aria-describedby="breed1-error">
+                <p class="field-error" id="breed1-error"></p>
+              </div>
+              <div class="field">
+                <label for="breed2">Second breed <span class="optional">optional</span></label>
+                <input id="breed2" name="breed2" type="text" maxlength="80" autocomplete="off" placeholder="e.g. Retriever mix" aria-describedby="breed2-error">
+                <p class="field-error" id="breed2-error"></p>
+              </div>
+            </div>
+          </fieldset>
+
+          <fieldset class="field-group">
+            <legend><span class="legend-index" aria-hidden="true">B</span>Appearance &amp; listing</legend>
+            <div class="form-grid cols-3">
+              <div class="field">
+                <label for="color1">Primary colour <span class="optional">optional</span></label>
+                <input id="color1" name="color1" type="text" maxlength="60" autocomplete="off" placeholder="e.g. Tan" aria-describedby="color1-error">
+                <p class="field-error" id="color1-error"></p>
+              </div>
+              <div class="field">
+                <label for="color2">Second colour <span class="optional">optional</span></label>
+                <input id="color2" name="color2" type="text" maxlength="60" autocomplete="off" aria-describedby="color2-error">
+                <p class="field-error" id="color2-error"></p>
+              </div>
+              <div class="field">
+                <label for="color3">Third colour <span class="optional">optional</span></label>
+                <input id="color3" name="color3" type="text" maxlength="60" autocomplete="off" aria-describedby="color3-error">
+                <p class="field-error" id="color3-error"></p>
+              </div>
+              <div class="field">
+                <label for="maturity_size">Maturity size</label>
+                <select id="maturity_size" name="maturity_size" aria-describedby="maturity_size-error">
+                  <option value="0">Not specified</option>
+                  <option value="1">Small</option>
+                  <option value="2">Medium</option>
+                  <option value="3">Large</option>
+                  <option value="4">Extra large</option>
+                </select>
+                <p class="field-error" id="maturity_size-error"></p>
+              </div>
+              <div class="field">
+                <label for="fur_length">Fur length</label>
+                <select id="fur_length" name="fur_length" aria-describedby="fur_length-error">
+                  <option value="0">Not specified</option>
+                  <option value="1">Short</option>
+                  <option value="2">Medium</option>
+                  <option value="3">Long</option>
+                </select>
+                <p class="field-error" id="fur_length-error"></p>
+              </div>
+              <div class="field">
+                <label for="quantity">Pets listed together</label>
+                <input id="quantity" name="quantity" type="number" min="1" max="100" step="1" inputmode="numeric" aria-describedby="quantity-hint quantity-error">
+                <p class="field-hint" id="quantity-hint">1 for a single pet; 2 or more for a bonded group.</p>
+                <p class="field-error" id="quantity-error"></p>
+              </div>
+              <div class="field">
+                <label for="fee">Adoption fee ($)</label>
+                <input id="fee" name="fee" type="number" min="0" max="100000" step="1" inputmode="decimal" aria-describedby="fee-hint fee-error">
+                <p class="field-hint" id="fee-hint">Use 0 for no fee.</p>
+                <p class="field-error" id="fee-error"></p>
+              </div>
+              <div class="field">
+                <label for="state_code">State code (0–20)</label>
+                <input id="state_code" name="state_code" type="number" min="0" max="20" step="1" inputmode="numeric" aria-describedby="state_code-hint state_code-error">
+                <p class="field-hint" id="state_code-hint">Synthetic shelter region code; 0 = not specified.</p>
+                <p class="field-error" id="state_code-error"></p>
+              </div>
+              <div class="field">
+                <label for="photo_amt">Photos in the listing</label>
+                <input id="photo_amt" name="photo_amt" type="number" min="0" max="100" step="1" inputmode="numeric" aria-describedby="photo_amt-hint photo_amt-error">
+                <p class="field-hint" id="photo_amt-hint">Enter 0 if there are no photos yet.</p>
+                <p class="field-error" id="photo_amt-error"></p>
+              </div>
+              <div class="field">
+                <label for="video_amt">Videos in the listing</label>
+                <input id="video_amt" name="video_amt" type="number" min="0" max="100" step="1" inputmode="numeric" aria-describedby="video_amt-hint video_amt-error">
+                <p class="field-hint" id="video_amt-hint">Enter 0 if there are no videos yet.</p>
+                <p class="field-error" id="video_amt-error"></p>
+              </div>
+            </div>
+          </fieldset>
+
+          <fieldset class="field-group">
+            <legend><span class="legend-index" aria-hidden="true">C</span>Health &amp; care</legend>
+            <div class="form-grid cols-3">
+              <div class="field">
+                <label for="health">Health status</label>
+                <select id="health" name="health" aria-describedby="health-error">
+                  <option value="0">Not specified</option>
+                  <option value="1">Healthy</option>
+                  <option value="2">Minor condition (managed at home)</option>
+                  <option value="3">Serious condition (managed)</option>
+                </select>
+                <p class="field-error" id="health-error"></p>
+              </div>
+              <div class="field">
+                <label for="vaccinated">Vaccinated</label>
+                <select id="vaccinated" name="vaccinated" aria-describedby="vaccinated-error">
+                  <option value="1">Yes</option>
+                  <option value="2">No</option>
+                  <option value="3">Not sure</option>
+                </select>
+                <p class="field-error" id="vaccinated-error"></p>
+              </div>
+              <div class="field">
+                <label for="dewormed">Dewormed</label>
+                <select id="dewormed" name="dewormed" aria-describedby="dewormed-error">
+                  <option value="1">Yes</option>
+                  <option value="2">No</option>
+                  <option value="3">Not sure</option>
+                </select>
+                <p class="field-error" id="dewormed-error"></p>
+              </div>
+              <div class="field">
+                <label for="sterilized">Sterilized</label>
+                <select id="sterilized" name="sterilized" aria-describedby="sterilized-error">
+                  <option value="1">Yes</option>
+                  <option value="2">No</option>
+                  <option value="3">Not sure</option>
+                </select>
+                <p class="field-error" id="sterilized-error"></p>
+              </div>
+            </div>
+          </fieldset>
+
+          <fieldset class="field-group">
+            <legend><span class="legend-index" aria-hidden="true">D</span>Story</legend>
+            <div class="form-grid">
+              <div class="field span-2">
+                <label for="description">Description / story <span class="optional">optional · up to 5,000 characters</span></label>
+                <textarea id="description" name="description" rows="10" placeholder="Tell adopters what makes this pet special — personality, routine, who they would suit best." aria-describedby="description-counter description-hint description-error"></textarea>
+                <div class="counter-row">
+                  <span id="description-counter" aria-live="polite">0 / 5,000 characters · 0 words</span>
+                  <span class="optional" id="description-hint">Unicode-aware character count (emoji count as one).</span>
+                </div>
+                <p class="field-error" id="description-error"></p>
+              </div>
+            </div>
+          </fieldset>
+
+          <div class="form-actions">
+            <button class="btn btn-ghost" type="button" id="reset-form-btn">Reset form</button>
+            <div class="form-actions-right">
+              <span class="loading-note" id="model-loading"><span class="spinner" aria-hidden="true"></span>Loading model…</span>
+              <button class="btn btn-primary" type="submit" id="run-eval-btn" disabled>Run in-browser evaluation</button>
+            </div>
+          </div>
+        </form>
+      </section>
+
+      <!-- Step 2: results -->
+      <section class="wizard-panel" id="step-2-panel" aria-labelledby="step-2-title" hidden>
+        <div class="panel-head">
+          <h2 id="step-2-title" tabindex="-1">Step 2 · Run the in-browser evaluation</h2>
+          <p>Computed locally by the deployed model from the 22 profile features. Treat the output as a research-prototype estimate, not an adoption guarantee.</p>
+        </div>
+
+        <p class="status-text is-error" id="stale-note" role="status" hidden>Inputs changed since this evaluation — go back to Step 1 and press “Run in-browser evaluation” to refresh these results.</p>
+
+        <div class="result-banner">
+          <div>
+            <h3 id="result-title">Adoption outlook</h3>
+            <p id="result-subtitle"></p>
+          </div>
+          <span class="badge badge-neutral" id="result-top-badge"></span>
+        </div>
+
+        <div class="result-grid">
+          <article class="metric-card">
+            <div class="metric-label">Five-class probabilities</div>
+            <h3>Adoption-speed outlook</h3>
+            <ul class="prob-list" id="result-probs" aria-label="Predicted probabilities for the five adoption-speed classes"></ul>
+            <p class="demo-note">Each bar is the model’s probability for one class. Bars are rounded to one decimal place so the five values add up to 100.0%.</p>
+          </article>
+
+          <div class="share-panel">
+            <article class="metric-card risk-card" id="risk-card">
+              <div class="metric-label">Long-stay risk · class 3 + class 4</div>
+              <div class="metric-value" id="risk-value">—</div>
+              <span class="badge" id="risk-badge"></span>
+              <p class="metric-note">Probability that this pet waits 31–90 days, or 100+ days / is not adopted, according to this model.</p>
+            </article>
+            <article class="metric-card">
+              <div class="metric-label">Expected wait band</div>
+              <div class="wait-band" id="wait-band">—</div>
+              <span class="badge badge-neutral" id="wait-badge"></span>
+              <p class="metric-note" id="wait-note">Highest-probability class from the outlook above. Probabilities are not a guarantee.</p>
+            </article>
+          </div>
+
+          <article class="metric-card explain-card span-2">
+            <h3>Sensitivity check: what moves long-stay risk</h3>
+            <ul class="guidance-list" id="explain-list"></ul>
+            <p class="demo-note">Each line re-runs the deployed model with one input reset to a neutral value and compares long-stay risk. It is a one-at-a-time sensitivity check, not a causal explanation or model attribution.</p>
+
+            <h3 class="subhead">Profile signals for this run</h3>
+            <div class="signal-chips" id="signal-chips" aria-label="Profile inputs used by the model"></div>
+
+            <h3 class="subhead">Practical profile tips <span class="optional">heuristic guidance</span></h3>
+            <ul class="guidance-list" id="guidance-list"></ul>
+            <p class="demo-note">Heuristic guidance only: these tips are simple rules based on your inputs, not model attributions, validated advice or an adoption guarantee.</p>
+          </article>
+        </div>
+
+        <div class="panel-actions">
+          <button class="btn btn-ghost" type="button" id="back-to-edit-btn">Back to edit</button>
+          <div class="panel-actions-right">
+            <button class="btn btn-primary" type="button" id="continue-to-share-btn" disabled>Continue: create PawPage</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Step 3: preview & share -->
+      <section class="wizard-panel" id="step-3-panel" aria-labelledby="step-3-title" hidden>
+        <div class="panel-head">
+          <h2 id="step-3-title" tabindex="-1">Step 3 · Preview, share &amp; raise</h2>
+          <p>This is what supporters see. The share link carries the profile in the URL fragment (<span class="formula">#p=…</span>), never in a request; the model reruns in their browser. Donations, Boost and the sponsor match are simulated.</p>
+        </div>
+
+        <div class="preview-grid">
+          <div>
+            <div class="preview-pet-card" aria-label="PawPage preview">
+              <div class="preview-cover">
+                <div class="preview-cover-top">
+                  <span class="preview-kicker">PawPage preview · simulated fundraising</span>
+                  <span class="badge" id="preview-risk-badge"></span>
+                </div>
+                <div>
+                  <h3 class="preview-pet-name" id="preview-name">Unnamed pet</h3>
+                  <p class="preview-pet-meta" id="preview-meta"></p>
+                </div>
+              </div>
+              <div class="preview-body">
+                <p class="preview-story" id="preview-story"></p>
+                <div class="preview-tiers" aria-label="Simulated donation tiers">
+                  <span class="preview-tier">$5</span>
+                  <span class="preview-tier">$10</span>
+                  <span class="preview-tier">$25</span>
+                  <span class="preview-tier">$50</span>
+                </div>
+                <p class="preview-footnote">Simulated preview: donations, the $3 Boost, sponsor match and receipts are simulated. No real charge, no card data stored. All pets shown are synthetic.</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="share-panel">
+            <h3>Share this PawPage</h3>
+            <p>The link works on any static host. The profile travels in the URL fragment and is never sent to the server.</p>
+            <div class="share-link-row">
+              <label class="visually-hidden" for="share-link-input">PawPage share link</label>
+              <input id="share-link-input" type="text" readonly value="" aria-describedby="share-link-hint">
+              <button class="btn btn-secondary btn-small" type="button" id="copy-link-btn">Copy share link</button>
+            </div>
+            <p class="small muted" id="share-link-hint">Tip: paste the link into a new tab — the page decodes the profile locally and reruns the model.</p>
+            <div class="share-actions">
+              <a class="btn btn-primary" id="open-pawpage-link" href="pawpage.html" target="_blank" rel="noopener">Open PawPage</a>
+              <button class="btn btn-secondary" type="button" id="download-card-btn">Download share card</button>
+            </div>
+            <p class="status-text" id="share-status" role="status" aria-live="polite"></p>
+            <div class="share-card-wrap">
+              <canvas id="share-canvas" width="1200" height="630" role="img" aria-label="Share card preview showing the pet name, long-stay risk and five-class outlook"></canvas>
+            </div>
+            <p class="small muted">The share card is drawn locally on a 1200×630 canvas as a PNG — no external fonts, images or requests.</p>
+          </div>
+        </div>
+
+        <div class="panel-actions">
+          <button class="btn btn-ghost" type="button" id="back-to-results-btn">Back to results</button>
+          <div class="panel-actions-right">
+            <button class="btn btn-secondary" type="button" id="start-over-btn">Start over</button>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap footer-grid">
+      <div>
+        <a class="brand" href="index.html" aria-label="PawPage home">
+          <svg class="brand-mark" viewBox="0 0 40 40" aria-hidden="true" focusable="false">
+            <rect width="40" height="40" rx="12" fill="#a34420"></rect>
+            <g fill="#fff8ef">
+              <ellipse cx="12.5" cy="16" rx="3.4" ry="4.4" transform="rotate(-24 12.5 16)"></ellipse>
+              <ellipse cx="18.2" cy="11.8" rx="3.2" ry="4.3" transform="rotate(-8 18.2 11.8)"></ellipse>
+              <ellipse cx="24.4" cy="11.8" rx="3.2" ry="4.3" transform="rotate(8 24.4 11.8)"></ellipse>
+              <ellipse cx="29.6" cy="16.2" rx="3.4" ry="4.4" transform="rotate(24 29.6 16.2)"></ellipse>
+              <path d="M20 19.6c-5.3 0-9.4 4.5-9.4 8.7 0 2.8 2.1 4.5 4.7 4.5 1.9 0 3.1-.8 4.7-.8s2.8.8 4.7.8c2.6 0 4.7-1.7 4.7-4.5 0-4.2-4.1-8.7-9.4-8.7Z"></path>
+            </g>
+          </svg>
+          <span class="brand-text">PawPage</span>
+        </a>
+        <p class="footer-disclaimer">Research prototype for the Kaggle PetFinder.my – AI Fur Good hackathon. Payments are simulated. No PetFinder.my live site data is scraped.</p>
+        <p class="footer-note">All pets and stories shown are synthetic. Predictions run in your browser and are not adoption guarantees.</p>
+      </div>
+      <nav class="footer-links" aria-label="Footer">
+        <a href="builder.html">Builder</a>
+        <a href="pawpage.html">PawPage</a>
+        <a href="transparency.html">Transparency</a>
+        <a href="judge.html">Judge walkthrough</a>
+      </nav>
+    </div>
+  </footer>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>

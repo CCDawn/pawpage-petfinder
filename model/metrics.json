@@ -1,0 +1,95 @@
+{
+  "status": "complete",
+  "dataset": "PetFinder.my Adoption Prediction (2019) · 14,993 labelled profiles · 5 ordinal classes",
+  "validation": {
+    "scheme": "5-fold StratifiedGroupKFold by RescuerID",
+    "qwk_mean": 0.27990929356263516,
+    "qwk_std": 0.01810554644582414,
+    "qwk_oof": 0.27981824354171736,
+    "qwk_holdout": null,
+    "baseline_majority_qwk": 0.0,
+    "baseline_tabular_qwk": 0.2548921239666453,
+    "macro_f1": 0.2735935116171869,
+    "per_class_recall": [
+      0.0,
+      0.2436893203883495,
+      0.41788456774832794,
+      0.12365756366983738,
+      0.6809625923278533
+    ],
+    "calibration_ece": 0.007133388530524207,
+    "qwk_threshold_optimized": 0.31471466576089757,
+    "per_class_recall_threshold_optimized": [
+      0.012195121951219513,
+      0.4488673139158576,
+      0.19123111221203865,
+      0.34090211721386926,
+      0.48582320705265664
+    ],
+    "fold_qwk": [
+      0.28487108155116203,
+      0.2573678031431792,
+      0.3038572383718984,
+      0.28633568229625417,
+      0.26711466245068183
+    ]
+  },
+  "feature_sets": [
+    {
+      "name": "A · base 22 (deployed)",
+      "n_features": 22,
+      "qwk_mean": 0.27990929356263516,
+      "qwk_std": 0.01810554644582414,
+      "notes": "Deployed in the browser: 22 profile features a rescuer can enter; zero extra payload."
+    },
+    {
+      "name": "D · + image metadata",
+      "n_features": 87,
+      "qwk_mean": 0.3169589312811903,
+      "qwk_std": 0.02270240205511536,
+      "notes": "+0.037 QWK. Google Vision labels + colour statistics; research only (needs precomputed image metadata)."
+    },
+    {
+      "name": "E · + rescuer history",
+      "n_features": 49,
+      "qwk_mean": 0.28250744201448186,
+      "qwk_std": 0.013121588880830242,
+      "notes": "+0.003 QWK. Historical listing aggregates; not available for a brand-new rescuer."
+    },
+    {
+      "name": "H · + sentiment + metadata + rescuer",
+      "n_features": 143,
+      "qwk_mean": 0.33002670558995606,
+      "qwk_std": 0.014889579379285856,
+      "notes": "+0.050 QWK. Research upper bound; not deployable in the browser."
+    },
+    {
+      "name": "B32 · + TF-IDF + SVD (description)",
+      "n_features": 54,
+      "qwk_mean": 0.26016760272223605,
+      "qwk_std": 0.023393944779379252,
+      "notes": "−0.020 QWK. Unsupervised text SVD hurt validation; not deployed."
+    },
+    {
+      "name": "G · cumulative binary decomposition",
+      "n_features": 22,
+      "qwk_mean": 0.2850207075101533,
+      "qwk_std": 0.01644815501924324,
+      "notes": "+0.005 QWK with worse log loss; kept the 5-class softmax model."
+    }
+  ],
+  "notes": "Trained 2026-12-21 on the 14,993-row legacy PetFinder.my Adoption Prediction training set: LightGBM multiclass (95 boosting rounds x 5 classes = 475 trees, 22 canonical features), 5-fold StratifiedGroupKFold by RescuerID (seed 42). Exported to pawpage-gbdt-v1; the exported trees reproduce LightGBM on 200 sampled rows (raw max abs difference 0, probability difference 1.1e-16). qwk_mean/qwk_std are per-fold QWK of argmax predictions; qwk_oof is pooled out-of-fold QWK; qwk_threshold_optimized tunes four ordered cumulative cuts for diagnostics only. Feature-set rows come from the notebook ablation on identical folds. Baseline tabular: sklearn HistGradientBoosting on the same folds.",
+  "dataset_details": {
+    "name": "PetFinder.my Adoption Prediction (2019)",
+    "train_rows": 14993,
+    "classes": 5,
+    "groups": 5595,
+    "class_distribution": [
+      410,
+      3090,
+      4037,
+      3259,
+      4197
+    ]
+  }
+}

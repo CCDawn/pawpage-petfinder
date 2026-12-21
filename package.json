@@ -1,0 +1,11 @@
+{
+  "name": "pawpage-site",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Static prototype site for PawPage (Kaggle PetFinder.my - AI Fur Good).",
+  "scripts": {
+    "test": "node --test tests/",
+    "serve": "python -m http.server 8080 -d ."
+  }
+}
