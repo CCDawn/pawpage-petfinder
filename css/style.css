@@ -2898,6 +2898,13 @@ dialog.checkout-dialog::backdrop {
   }
 }
 
+/* A grid whose first cell is a wide table stays single-column: half of the
+   1120px wrap (≈551px at 1280px) is narrower than the table's 780px minimum,
+   which clipped the last column behind horizontal scroll. */
+.info-grid.cols-2.is-stacked {
+  grid-template-columns: 1fr;
+}
+
 .metric-tiles {
   display: grid;
   gap: 0.7rem;
