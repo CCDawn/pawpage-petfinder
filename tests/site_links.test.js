@@ -22,13 +22,25 @@ function collectRefs(html) {
   }));
 }
 
-test('all five pages exist, carry the disclaimer and avoid external URLs', () => {
+const ALLOWED_EXTERNAL = [
+  'https://github.com/CCDawn/pawpage-petfinder',
+  'https://ccdawn.github.io/pawpage-petfinder/',
+];
+
+test('all five pages exist, carry the disclaimer and only link to allowlisted external assets', () => {
   for (const page of PAGES) {
     assert.ok(existsSync(path.join(SITE, page)), `${page} should exist`);
     const html = readPage(page);
     assert.ok(html.includes('Payments are simulated'), `${page} footer disclaimer`);
     assert.ok(html.includes('No PetFinder.my live site data is scraped'), `${page} scraping disclaimer`);
-    assert.equal(/https?:\/\//i.test(html), false, `${page} should not contain external URLs`);
+    const external = [...html.matchAll(/https?:\/\/[^\s"'<>]+/gi)].map((m) => m[0]);
+    for (const url of external) {
+      assert.ok(
+        ALLOWED_EXTERNAL.some((allowed) => url === allowed || url.startsWith(`${allowed}#`) || url.startsWith(`${allowed}?`)),
+        `${page} contains a non-allowlisted external URL: ${url}`,
+      );
+    }
+    assert.equal(/\bsrc="https?:\/\//i.test(html), false, `${page} should not load external resources`);
     assert.equal(/\b(?:href|src)="\/\//i.test(html), false, `${page} should not contain protocol-relative URLs`);
   }
 });
@@ -43,6 +55,11 @@ test('every relative href and src resolves to a local file and anchor', () => {
 
     for (const { attr, value } of refs) {
       assert.notEqual(value.trim(), '', `${page} has an empty ${attr}`);
+      if (/^https?:\/\//i.test(value)) {
+        assert.equal(attr, 'href', `${page} external ${attr} must not load a resource: ${value}`);
+        assert.ok(ALLOWED_EXTERNAL.some((allowed) => value === allowed), `${page} non-allowlisted external ${attr}: ${value}`);
+        continue;
+      }
       assert.equal(/^(?:[a-z]+:)?\/\//i.test(value), false, `${page} external ${attr}: ${value}`);
 
       const [beforeHash, fragment = ''] = value.split('#');
@@ -151,6 +168,23 @@ test('static copy reflects the deployed model and keeps fixture notices hidden',
 
   assert.ok(readPage('judge.html').includes('is_fixture: false'), 'judge.html should state is_fixture: false');
   assert.ok(readPage('index.html').includes('is_fixture: false'), 'index.html should state is_fixture: false');
+});
+
+test('judge asset cards link the live site and repository and keep pending cards honest', () => {
+  const judge = readPage('judge.html');
+  assert.ok(judge.includes('href="https://ccdawn.github.io/pawpage-petfinder/"'), 'live site link');
+  assert.ok(judge.includes('href="https://github.com/CCDawn/pawpage-petfinder"'), 'repository link');
+  const notebookCard = judge.match(/<article class="asset-card" id="asset-notebook">[\s\S]*?<\/article>/);
+  const videoCard = judge.match(/<article class="asset-card" id="asset-video">[\s\S]*?<\/article>/);
+  assert.ok(notebookCard && notebookCard[0].includes('To be added before submission'), 'notebook card stays pending');
+  assert.ok(videoCard && videoCard[0].includes('To be added before submission'), 'video card stays pending');
+  for (const page of PAGES) {
+    const html = readPage(page);
+    for (const match of html.matchAll(/<a [^>]*href="https?:\/\/[^"]+"[^>]*>/g)) {
+      assert.ok(match[0].includes('rel="noopener noreferrer"'), `${page} external link should carry rel for safety: ${match[0]}`);
+      assert.ok(match[0].includes('target="_blank"'), `${page} external link should open in a new tab: ${match[0]}`);
+    }
+  }
 });
 
 test('builder and pawpage HTML expose the ids wired by their scripts', () => {

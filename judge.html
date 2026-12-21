@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Judge walkthrough — PawPage</title>
-  <meta name="description" content="A three-minute test path for PawPage judges: builder, PawPage donation flow, transparency page, boundary cases and submission asset placeholders.">
+  <meta name="description" content="A three-minute test path for PawPage judges: builder, PawPage donation flow, transparency page, boundary cases and submission assets.">
   <meta name="theme-color" content="#fbf6ee">
   <link rel="stylesheet" href="css/style.css">
 </head>
@@ -119,8 +119,8 @@
           <li>
             <span class="time-chip">2:40–3:00</span>
             <div>
-              <h3>Probe edge cases and link placeholders</h3>
-              <p>Launch any boundary preset below with one click; each opens the builder and runs evaluation immediately. Then confirm GitHub, notebook and video links are honestly marked “To be added before submission”.</p>
+              <h3>Probe edge cases and check the assets</h3>
+              <p>Launch any boundary preset below with one click; each opens the builder and runs evaluation immediately. Then check the asset cards: the GitHub repository and this live site are linked below, and notebook and video cards say exactly what is still pending.</p>
               <div class="timeline-links">
                 <a class="btn btn-secondary btn-small" href="#edge-cases">Edge cases</a>
                 <a class="btn btn-ghost btn-small" href="#assets">Assets</a>
@@ -207,7 +207,7 @@
           <article class="card card-flat">
             <h3>Product &amp; privacy</h3>
             <ul class="check-list">
-              <li>No external URLs, fonts, images, trackers or network calls beyond local static files.</li>
+              <li>No external fonts, images, scripts, trackers or network calls beyond same-folder static files; the only outbound links are the repository and live-demo cards under Assets.</li>
               <li>Checkout states “Simulated checkout — no real charge, no card data stored” and never asks for card details.</li>
               <li>Receipts match <span class="formula">SIM-XXXXXX</span>; donation wall, progress and Boost persist after reload.</li>
               <li>DevTools → Application → Local Storage shows only keys prefixed <span class="formula">pawpage.</span></li>
@@ -222,14 +222,19 @@
       <section class="content-section" id="assets" aria-labelledby="assets-title">
         <div class="section-heading">
           <h2 id="assets-title">Submission assets</h2>
-          <span class="section-kicker">Placeholders — no invented URLs</span>
+          <span class="section-kicker">Live links, updated as assets publish</span>
         </div>
-        <p class="body-copy">These links are intentionally empty in the prototype. No repository, notebook or video URL is fabricated; each will be replaced with the real link before submission.</p>
+        <p class="body-copy">Repository and live site are online. No URL is invented: the notebook and video cards say “To be added before submission” until those two assets are actually published.</p>
         <div class="asset-grid">
+          <article class="asset-card" id="asset-live">
+            <h3>Live site</h3>
+            <a class="text-link" href="https://ccdawn.github.io/pawpage-petfinder/" target="_blank" rel="noopener noreferrer">ccdawn.github.io/pawpage-petfinder</a>
+            <p>This prototype served from GitHub Pages, straight from the repository root.</p>
+          </article>
           <article class="asset-card" id="asset-github">
             <h3>GitHub repository</h3>
-            <span class="placeholder-text">To be added before submission</span>
-            <p>Source for the static site, model engine, tests, training notebook and model card.</p>
+            <a class="text-link" href="https://github.com/CCDawn/pawpage-petfinder" target="_blank" rel="noopener noreferrer">github.com/CCDawn/pawpage-petfinder</a>
+            <p>Source for the static site, model engine, tests, training pipeline, notebook and model card (MIT).</p>
           </article>
           <article class="asset-card" id="asset-notebook">
             <h3>Kaggle notebook</h3>
@@ -242,7 +247,7 @@
             <p>A short narrated run-through: builder → PawPage → simulated support → transparency.</p>
           </article>
         </div>
-        <p class="table-note">Until these links exist, the working prototype in this folder is the demo. Start at the <a href="index.html">landing page</a> or the <a href="builder.html">builder</a>.</p>
+        <p class="table-note">Start at the <a href="index.html">landing page</a> or the <a href="builder.html">builder</a>, or read the repository README for architecture, model contract and retraining steps.</p>
       </section>
     </div>
   </main>
